@@ -1,1 +1,1 @@
-import {defineConfig} from 'vite';export default defineConfig({build:{rollupOptions:{input:'v2.html'}}});
+import {defineConfig} from 'vite';export default defineConfig({});
