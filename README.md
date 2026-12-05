@@ -1,0 +1,24 @@
+# Buildora
+
+Construction planning app: 3D house studio, cost calculator, projects, budget, quotations, CSV export, cloud backup and an AI assistant.
+
+Stack: React + Vite, Three.js, Supabase, a FastAPI estimate endpoint (`api/estimate.py`) and a Node AI endpoint (`api/chat.js`), hosted on Vercel.
+
+## Run
+
+    npm ci
+    npm run dev
+    npm run lint && npm test && npm run build
+    npm run test:e2e        # needs: npx playwright install chromium
+    pip install -r requirements-dev.txt && python -m pytest
+
+`npm run dev` does not serve `/api`; use `vercel dev` for the API routes.
+
+## Setup that needs account access
+
+1. **Database:** run `supabase/migrations/20261205000000_workspaces_rls.sql` in the Supabase SQL editor. Review any other policies already on `public.workspaces`; permissive policies add to each other.
+2. **Auth URLs:** in Supabase Authentication, set the Site URL to the public address and add `<address>/**` to redirect URLs.
+3. **Google sign-in:** enable the Google provider in Supabase with your own OAuth client.
+4. **AI:** set `AI_API_KEY`, `AI_BASE_URL` (OpenAI-compatible) and `AI_MODEL` in Vercel, using a free-tier key with billing disabled. Without them the app shows a labelled offline guide.
+
+The AI rate limit is held in memory per server instance, so the provider's free quota is the hard ceiling.

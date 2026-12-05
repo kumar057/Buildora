@@ -1,1 +1,6 @@
-import {defineConfig} from 'vite';export default defineConfig({});
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  esbuild: { jsx: 'automatic' },
+  build: { chunkSizeWarningLimit: 700 },
+});
