@@ -31,12 +31,12 @@ export default function Studio() {
   return (
     <section>
       <PageHead eyebrow="Design" title="3D house studio">Drag to rotate, pinch or scroll to zoom. A concept model, not an engineered plan.</PageHead>
-      <div className="studio" ref={host} role="img" aria-label="Interactive three dimensional house model">
+      <div className="studio" ref={host} role="img" aria-label="Interactive three dimensional house and furnished room model">
         {failed && <p role="alert">3D graphics are unavailable on this device.</p>}
       </div>
       <div className="controls card">
-        {select('Animation', animation, (v) => { setAnimation(v); if (v === 'tour') setView('interior'); else if (animation === 'tour') { setView('exterior'); scene.current?.rotate(angle); } }, ANIMATIONS)}
-        {select('View', view, setView, [['exterior', 'Exterior'], ['interior', 'Interior cutaway']])}
+        {select('Animation', animation, (v) => { setAnimation(v); if (v === 'tour' && view === 'exterior') setView('interior'); else if (animation === 'tour') scene.current?.rotate(angle); }, ANIMATIONS)}
+        {select('View', view, setView, [['exterior', 'Exterior'], ['interior', 'Interior cutaway'], ['bedroom', 'Bedroom'], ['kitchen', 'Kitchen'], ['hall', 'Hall / Living room']])}
         {select('Lighting', light, setLight, [['day', 'Daylight'], ['sunset', 'Golden hour'], ['night', 'Night']])}
         {select('Floors', String(design.floors), (v) => change('floors', Number(v)), [['1', '1'], ['2', '2'], ['3', '3']])}
         {[['wall', 'Wall colour'], ['roof', 'Roof colour'], ['floor', 'Floor colour']].map(([k, label]) => (
