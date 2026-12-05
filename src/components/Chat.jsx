@@ -12,7 +12,7 @@ export default function Chat() {
   const log = useRef(null);
 
   useEffect(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight; }, [messages, busy, open]);
-  useEffect(() => { setMessages([]); }, [user?.id]);
+  useEffect(() => { setMessages([]); }, [user?.is_anonymous ? null : user?.id]);
 
   async function ask(e) {
     e.preventDefault();
@@ -23,12 +23,18 @@ export default function Chat() {
     setBusy(true);
     let reply;
     try {
-      if (!user) throw new Error('Sign in to use the AI assistant.');
-      const { data } = await db.auth.getSession();
-      if (!data.session) throw new Error('Your session expired. Sign in again.');
+      const { data, error } = await db.auth.getSession();
+      if (error) throw error;
+      let session = data.session;
+      if (!session) {
+        const guest = await db.auth.signInAnonymously();
+        if (guest.error) throw new Error('Guest AI is temporarily unavailable. ' + guest.error.message);
+        session = guest.data.session;
+      }
+      if (!session) throw new Error('Unable to start an AI session.');
       const r = await fetch('/api/chat', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session.access_token}` },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({ question: q }),
         signal: AbortSignal.timeout(30000),
       });
@@ -47,7 +53,7 @@ export default function Chat() {
       {open && (
         <div className="chatbox">
           <h2>Buildora assistant</h2>
-          <p className="muted">{user ? 'AI answers when the service is available.' : 'Guest mode uses the offline guide. Sign in for AI.'}</p>
+          <p className="muted">{user ? 'AI answers when the service is available.' : 'Guest AI is available when the service is configured.'}</p>
           <div className="log" ref={log} role="log" tabIndex={0} aria-label="Conversation">
             {messages.length === 0 && <p className="muted">Ask about budgets, materials or project stages.</p>}
             {messages.map((m, i) => (
