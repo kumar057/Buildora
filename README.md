@@ -16,9 +16,13 @@ Stack: React + Vite, Three.js, Supabase, a FastAPI estimate endpoint (`api/estim
 
 ## Setup that needs account access
 
-1. **Database:** run `supabase/migrations/20261205000000_workspaces_rls.sql` in the Supabase SQL editor. Review any other policies already on `public.workspaces`; permissive policies add to each other.
+1. **Database:** run both files in `supabase/migrations/`, in order, in the Supabase SQL editor. Review any other policies already on `public.workspaces`; permissive policies add to each other.
 2. **Auth URLs:** in Supabase Authentication, set the Site URL to the public address and add `<address>/**` to redirect URLs.
 3. **Google sign-in:** enable the Google provider in Supabase with your own OAuth client.
 4. **AI:** set `AI_API_KEY`, `AI_BASE_URL` (OpenAI-compatible) and `AI_MODEL` in Vercel, using a free-tier key with billing disabled. Without them the app shows a labelled offline guide.
 
-The AI rate limit is held in memory per server instance, so the provider's free quota is the hard ceiling.
+AI limits are enforced in the database once the `ai_usage` migration is applied, with a per-instance guard as well.
+
+## Data model
+
+Projects, progress, expenses, budget, quotations and 3D designs are saved per user as one document in `public.workspaces` when the user chooses cloud backup. Profile names live in Supabase Auth user metadata. `public.ai_usage` records AI requests for rate limiting.

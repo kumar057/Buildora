@@ -56,7 +56,27 @@ jobs:
           run supabase/tests/stub.sql
           run supabase/migrations/20261205000000_workspaces_rls.sql
           run supabase/migrations/20261205000000_workspaces_rls.sql
+          run supabase/migrations/20261205010000_ai_usage.sql
+          run supabase/migrations/20261205010000_ai_usage.sql
           run supabase/tests/rls.sql
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: npm ci
+      - name: Start a disposable local Supabase and apply migrations
+        run: supabase start -x studio,imgproxy,realtime,storage-api,edge-runtime,logflare,vector
+      - name: Database and authentication integration tests
+        run: |
+          eval "$(supabase status -o env)"
+          export API_URL ANON_KEY SERVICE_ROLE_KEY
+          node --test --test-concurrency=1 tests/integration/supabase.int.js
   backend-probe:
     runs-on: ubuntu-latest
     continue-on-error: true

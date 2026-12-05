@@ -6,7 +6,7 @@ const PER_DAY = 40;
 const GLOBAL_PER_DAY = 500;
 
 export function createHandler({ fetch: request = (...a) => fetch(...a), env = process.env, now = Date.now } = {}) {
-  // Limits live in one server instance: a best-effort guard on top of the provider's own free quota.
+  // First, a cheap per-instance guard in front of the database quota.
   const users = new Map();
   let all = [];
 
@@ -42,6 +42,15 @@ export function createHandler({ fetch: request = (...a) => fetch(...a), env = pr
       const { id } = await auth.json();
       if (!id) return fail(401, 'Invalid session');
       if (!allow(id)) return fail(429, 'Question limit reached. Try again later.');
+      // Durable limit shared by all instances. A 404 means the migration is not applied yet.
+      const quota = await request(`${env.SUPABASE_URL || SUPABASE_URL}/rest/v1/rpc/consume_ai_quota`, {
+        method: 'POST',
+        headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY || SUPABASE_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: '{}',
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!quota.ok && quota.status !== 404) return fail(503, 'Usage check unavailable. Try again later.');
+      if (quota.ok && (await quota.json()) !== true) return fail(429, 'Question limit reached. Try again later.');
       const r = await request(`${base.replace(/\/$/, '')}/chat/completions`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },

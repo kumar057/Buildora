@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { createHandler } from '../api/chat.js';
 
 const env = { AI_API_KEY: 'k', AI_BASE_URL: 'https://ai.test/v1', AI_MODEL: 'm' };
-const ok = async (url) => (url.includes('/auth/')
+const ok = async (url) => (url.includes('/rpc/')
+  ? { ok: true, status: 200, json: async () => true }
+  : url.includes('/auth/')
   ? { ok: true, json: async () => ({ id: 'u1' }) }
   : { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'answer' } }] }) });
 
@@ -34,4 +36,14 @@ test('answers, then rate limits', async () => {
 test('timeouts return 504', async () => {
   const h = createHandler({ fetch: async () => { throw Object.assign(new Error('slow'), { name: 'TimeoutError' }); }, env });
   assert.equal((await call(h)).code, 504);
+});
+
+test('database quota is enforced, and tolerated when not installed', async () => {
+  const withQuota = (quota) => async (url) => (url.includes('/rpc/') ? quota : ok(url));
+  const used = createHandler({ fetch: withQuota({ ok: true, status: 200, json: async () => false }), env });
+  assert.equal((await call(used)).code, 429);
+  const missing = createHandler({ fetch: withQuota({ ok: false, status: 404 }), env });
+  assert.equal((await call(missing)).code, 200);
+  const broken = createHandler({ fetch: withQuota({ ok: false, status: 500 }), env });
+  assert.equal((await call(broken)).code, 503);
 });

@@ -83,6 +83,45 @@ test('projects and quotations work', async ({ page }) => {
   await expect(page.locator('li', { hasText: 'Beta' })).toContainText('Lowest');
 });
 
+test('home 3D house animates, pauses and can be dragged', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#/');
+  const house = page.locator('.hero-canvas');
+  await expect(house.locator('canvas')).toBeVisible();
+  await house.scrollIntoViewIfNeeded();
+  const first = await house.screenshot();
+  await page.waitForTimeout(1200);
+  expect((await house.screenshot()).equals(first)).toBe(false);
+  await page.getByRole('button', { name: 'Pause animation' }).click();
+  await page.waitForTimeout(300);
+  const still = await house.screenshot();
+  await page.waitForTimeout(700);
+  expect((await house.screenshot()).equals(still)).toBe(true);
+  const box = await house.boundingBox();
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+  expect((await house.screenshot()).equals(still)).toBe(false);
+  await page.screenshot({ path: `screenshots/${test.info().project.name}-hero.png`, fullPage: true });
+});
+
+test('home 3D house respects reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/');
+  await expect(page.getByRole('button', { name: 'Play animation' })).toBeVisible();
+});
+
+test('home page works without WebGL', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function getContext(type, ...rest) { return type.startsWith('webgl') ? null : original.call(this, type, ...rest); };
+  });
+  await page.goto('/#/');
+  await expect(page.getByText('3D preview is unavailable')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Explore the 3D studio' })).toBeVisible();
+});
+
 test('studio controls respond', async ({ page }) => {
   await page.goto('/#/studio');
   for (const value of ['assembly', 'explode', 'tour', 'orbit', 'manual']) await page.getByLabel('Animation').selectOption(value);
