@@ -15,11 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install
-        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
-      - name: Print generated lockfile
-        if: hashFiles('package-lock.json') != ''
-        run: git ls-files --error-unmatch package-lock.json >/dev/null 2>&1 || { echo LOCK-BEGIN; gzip -9c package-lock.json | base64 -w 200; echo LOCK-END; }
+      - run: npm ci
       - run: npm run lint
       - run: npm test
       - run: npm run build
