@@ -85,7 +85,7 @@ test('projects and quotations work', async ({ page }) => {
 
 test('studio controls respond', async ({ page }) => {
   await page.goto('/#/studio');
-  for (const value of ['assembly', 'explode', 'orbit', 'manual']) await page.getByLabel('Animation').selectOption(value);
+  for (const value of ['assembly', 'explode', 'tour', 'orbit', 'manual']) await page.getByLabel('Animation').selectOption(value);
   await page.getByLabel('View').selectOption('interior');
   await page.getByLabel('Lighting').selectOption('night');
   await page.getByLabel('Floors').selectOption('3');

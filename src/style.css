@@ -67,4 +67,5 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px
 .toast{background:#e7f1e5;color:#142319;border-left:6px solid #3d8b57;border-radius:8px;padding:10px 14px;display:flex;gap:12px;align-items:center;max-width:420px}
 .toast.error{background:#fdece8;border-color:#b3402c}.toast button{background:none;border:0;margin:0;padding:0 4px;font-size:20px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:760px){header{position:static}nav{flex-wrap:wrap;overflow:visible}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}

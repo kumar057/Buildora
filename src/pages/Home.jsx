@@ -18,7 +18,7 @@ export default function Home() {
   return (
     <>
       <div className="hero">
-        <img src={src('photo-1613490493576-7fde63acd811', 1800)} alt="" onError={hide} fetchPriority="high" />
+        <img src={src('photo-1600596542815-ffad4c1539a9', 1800)} alt="" onError={hide} fetchPriority="high" />
         <div>
           <p className="eyebrow">Design · Plan · Build</p>
           <h1>Build your extraordinary.</h1>

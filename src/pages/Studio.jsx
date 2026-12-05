@@ -3,7 +3,7 @@ import { useApp } from '../context.js';
 import { createScene } from '../lib/scene.js';
 import { Field, PageHead } from '../components/ui.jsx';
 
-const ANIMATIONS = [['orbit', '360° rotation'], ['assembly', 'Construction assembly'], ['explode', 'Exploded architecture'], ['manual', 'Manual']];
+const ANIMATIONS = [['orbit', '360° rotation'], ['assembly', 'Construction assembly'], ['explode', 'Exploded architecture'], ['tour', 'Interior camera tour'], ['manual', 'Manual']];
 
 export default function Studio() {
   const { data, setData } = useApp();
@@ -35,7 +35,7 @@ export default function Studio() {
         {failed && <p role="alert">3D graphics are unavailable on this device.</p>}
       </div>
       <div className="controls card">
-        {select('Animation', animation, setAnimation, ANIMATIONS)}
+        {select('Animation', animation, (v) => { setAnimation(v); if (v === 'tour') setView('interior'); else if (animation === 'tour') { setView('exterior'); scene.current?.rotate(angle); } }, ANIMATIONS)}
         {select('View', view, setView, [['exterior', 'Exterior'], ['interior', 'Interior cutaway']])}
         {select('Lighting', light, setLight, [['day', 'Daylight'], ['sunset', 'Golden hour'], ['night', 'Night']])}
         {select('Floors', String(design.floors), (v) => change('floors', Number(v)), [['1', '1'], ['2', '2'], ['3', '3']])}

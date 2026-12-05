@@ -50,7 +50,10 @@ export function createScene(host) {
   }
   const box = (w, h, d, color, position, options) => add(new THREE.BoxGeometry(w, h, d), color, position, options);
 
+  let floorCount = 2;
+
   function build({ wall, roof, floor, floors }) {
+    floorCount = floors;
     clear();
     box(14, 0.2, 11, '#4f6650', [0, -0.12, 0], { ground: true });
     box(3, 0.04, 1.8, '#4f9bb0', [3.6, 0.01, 3.2], { ground: true, roughness: 0.15, metalness: 0.3 });
@@ -128,6 +131,10 @@ export function createScene(host) {
         mesh.position.set(home.x * (1 + v * 0.4), home.y * (1 + v * 0.8), home.z * (1 + v * 0.4));
       }
     });
+    if (state.animation === 'tour') {
+      camera.position.set(Math.sin(t * 0.3) * 6, 3.6, Math.cos(t * 0.3) * 6);
+      controls.target.set(0, 0.8, 0);
+    }
     controls.update();
     renderer.render(scene, camera);
   });
@@ -136,7 +143,10 @@ export function createScene(host) {
     build,
     rotate,
     set(next) {
-      if (next.animation !== state.animation) started = performance.now();
+      if (next.animation !== state.animation) {
+        started = performance.now();
+        controls.target.set(0, floorCount * 0.75, 0);
+      }
       state = { ...state, ...next };
       apply();
     },
