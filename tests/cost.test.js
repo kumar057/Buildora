@@ -1,0 +1,1 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {estimate} from '../src/cost.js';test('estimate',()=>assert.equal(estimate(1000,2000),2000000));test('invalid input',()=>assert.throws(()=>estimate(-1,2000)));
