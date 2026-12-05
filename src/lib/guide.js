@@ -5,5 +5,7 @@ const TOPICS = [
   [/water|leak|damp/i, 'Plan waterproofing for roofs, wet areas and foundations before finishing, and test it before covering it.'],
 ];
 
-export const offlineAnswer = (q) => TOPICS.find(([re]) => re.test(q))?.[1]
-  ?? 'I can give basic pointers on budgets, materials, project stages and waterproofing.';
+const TELUGU = 'AI సేవ ప్రస్తుతం అందుబాటులో లేదు. ఎస్టిమేటర్‌లో మీ విస్తీర్ణం, స్థానిక రేటుతో అంచనా వేయండి, 5–10% అదనపు నిధి ఉంచండి. నిర్మాణ, విద్యుత్ భద్రత విషయాలకు అర్హత గల నిపుణులను సంప్రదించండి.';
+
+export const offlineAnswer = (q, language) => (language === 'te' || /[\u0C00-\u0C7F]/.test(q) ? TELUGU
+  : TOPICS.find(([re]) => re.test(q))?.[1] ?? 'I can give basic pointers on budgets, materials, project stages and waterproofing.');

@@ -16,7 +16,7 @@ test.afterEach(() => { expect(failures).toEqual([]); expect(errors).toEqual([]);
 test('public home page, 3D house and photography load without a Vercel login', async ({ page }, info) => {
   const response = await page.goto('/', { waitUntil: 'networkidle' });
   expect(response.status()).toBe(200);
-  expect(new URL(page.url()).hostname).toBe('buildora-smoky.vercel.app');
+  expect(new URL(page.url()).hostname).toBe('buildora-dkws.vercel.app');
   const house = page.locator('.hero-canvas');
   await expect(house.locator('canvas')).toBeVisible();
   const first = await house.screenshot();
@@ -44,8 +44,8 @@ test('every route and the guest tools work', async ({ page }) => {
   await expect(page.getByText('Server calculation: ₹69,30,000')).toBeVisible({ timeout: 20000 });
   await page.getByRole('button', { name: 'Ask Buildora' }).click();
   await page.getByLabel('Your question').fill('cement');
-  await page.getByRole('button', { name: 'Send' }).click();
-  await expect(page.getByText('Offline guide (not AI)')).toBeVisible();
+  // Read-only: the question is not sent, so no guest account or AI usage is created.
+  await expect(page.getByLabel('Your question')).toHaveValue('cement');
 });
 
 test('AI endpoint refuses anonymous requests', async ({ request }) => {

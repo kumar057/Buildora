@@ -16,12 +16,13 @@ Stack: React + Vite, Three.js, Supabase, a FastAPI estimate endpoint (`api/estim
 
 ## Setup that needs account access
 
-1. **Database:** run both files in `supabase/migrations/`, in order, in the Supabase SQL editor. Review any other policies already on `public.workspaces`; permissive policies add to each other.
+1. **Database:** run all files in `supabase/migrations/`, in order, in the Supabase SQL editor. Review any other policies already on `public.workspaces`; permissive policies add to each other.
 2. **Auth URLs:** in Supabase Authentication, set the Site URL to the public address and add `<address>/**` to redirect URLs.
 3. **Google sign-in:** enable the Google provider in Supabase with your own OAuth client.
-4. **AI:** set `AI_API_KEY`, `AI_BASE_URL` (OpenAI-compatible) and `AI_MODEL` in Vercel, using a free-tier key with billing disabled. Without them the app shows a labelled offline guide.
+4. **AI:** set `AI_API_KEY` in Vercel (Production and Preview) with a free-tier Google AI Studio key, billing disabled. `AI_BASE_URL` and `AI_MODEL` are optional and default to Gemini's OpenAI-compatible endpoint and `gemini-3.5-flash-lite`. Without a key the app shows a labelled offline guide.
+5. **Guests:** enable Anonymous sign-ins in Supabase Authentication.
 
-AI limits are enforced in the database once the `ai_usage` migration is applied, with a per-instance guard as well.
+AI limits are enforced in the database (the assistant refuses requests until the `ai_usage` migration is applied), with a per-instance guard as well.
 
 ## Data model
 

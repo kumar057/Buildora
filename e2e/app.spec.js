@@ -172,3 +172,26 @@ test('password reset request and unknown route', async ({ page }) => {
   await page.goto('/#/nope');
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
 });
+
+test('guest AI: anonymous session, five example questions, history, retry and clear', async ({ page }) => {
+  const guest = { ...USER, email: undefined, is_anonymous: true };
+  await page.route('**/auth/v1/signup', (r) => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ access_token: TOKEN, refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: 4102444800, user: guest }) }));
+  const asked = [];
+  await page.route('**/api/chat', (r) => { asked.push(r.request().postDataJSON()); return r.fulfill({ contentType: 'text/plain; charset=utf-8', body: `## Mock reply ${asked.length}\n\n| Item | Cost |\n|---|---|\n| A | ₹1 |` }); });
+  await page.goto('/#/');
+  await page.getByRole('button', { name: 'Ask Buildora' }).click();
+  const questions = ['How much does a 1500 sq. ft. house cost in Hyderabad?', 'Suggest a modern bedroom design.', 'Give me a modular kitchen design.', 'How can I design a luxury living room?', 'Explain construction budgeting in Telugu.'];
+  for (const [i, q] of questions.entries()) {
+    await page.getByLabel('Your question').fill(q);
+    await page.getByRole('button', { name: 'Send' }).click();
+    await expect(page.getByRole('heading', { name: `Mock reply ${i + 1}`, exact: true })).toBeVisible();
+  }
+  expect(asked[1].history.length).toBe(2);
+  await expect(page.getByRole('navigation').getByRole('link', { name: 'Account' })).toBeAttached();
+  await page.getByRole('button', { name: 'Retry' }).click();
+  await expect(page.getByRole('heading', { name: 'Mock reply 6' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await page.screenshot({ path: `screenshots/chat-${test.info().project.name}.png` });
+  await page.getByRole('button', { name: 'Clear chat' }).click();
+  await expect(page.getByRole('button', { name: 'Suggest a modern bedroom design.' })).toBeVisible();
+});

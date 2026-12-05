@@ -58,6 +58,8 @@ jobs:
           run supabase/migrations/20261205000000_workspaces_rls.sql
           run supabase/migrations/20261205010000_ai_usage.sql
           run supabase/migrations/20261205010000_ai_usage.sql
+          run supabase/migrations/20261205020000_guest_limits.sql
+          run supabase/migrations/20261205020000_guest_limits.sql
           run supabase/tests/rls.sql
   integration:
     runs-on: ubuntu-latest

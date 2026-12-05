@@ -60,9 +60,20 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px
 .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 16px;margin-top:16px;align-items:end}.controls>button{margin-bottom:14px}
 .chat{position:fixed;right:16px;bottom:16px;z-index:6;display:flex;flex-direction:column;align-items:flex-end}
 .chatbox{width:min(370px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:18px;box-shadow:0 20px 60px #0009}
+.chatbox{display:flex;flex-direction:column;max-height:calc(100dvh - 100px);transform-origin:bottom right;animation:chat-in .25s ease;transition:opacity .2s,transform .2s,visibility .2s}
+.chatbox.closed{opacity:0;transform:translateY(12px) scale(.96);visibility:hidden;position:absolute;right:0;bottom:60px;pointer-events:none}
+@keyframes chat-in{from{opacity:0;transform:translateY(12px) scale(.96)}}
 .chatbox h2{font-size:22px;margin:0}
 .log{max-height:min(280px,36vh);overflow-y:auto;margin:10px 0}.msg p{margin:2px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}.msg small{display:block;color:#ffd28a;margin:-6px 0 12px}
-.chatbox .row{flex-wrap:nowrap}.chat-toggle{margin:8px 0 0;box-shadow:0 8px 24px #0008}
+.chatbox .row{flex-wrap:nowrap}.chat-tools{justify-content:space-between;align-items:center}.chat-tools select{width:auto;margin:0}.chat-tools button{margin:0;padding:6px 12px;font-size:13px}
+.chatbox .log{flex:1;min-height:80px;max-height:min(380px,48dvh)}
+.suggestions{display:flex;flex-direction:column;gap:6px}.suggestions button{margin:0;text-align:left;font-size:13px;padding:8px 12px}
+.msg.user p{background:#ffffff0d;border-radius:10px;padding:6px 10px}.msg.offline{border-left:3px solid #ffd28a;padding-left:10px}
+.md{overflow-wrap:anywhere;font-size:14px}.md p,.md ul,.md ol{margin:4px 0 10px}.md ul,.md ol{padding-left:20px}.md h1,.md h2,.md h3{font-size:18px;margin:8px 0 4px}.md table{display:block;overflow-x:auto;border-collapse:collapse;margin-bottom:10px}.md th,.md td{border:1px solid var(--line);padding:4px 8px}.md pre{overflow-x:auto}
+.msg-actions{display:flex;gap:14px;margin-bottom:10px}.msg-actions button{margin:0;padding:0;font-size:12px}
+.typing{display:flex;gap:5px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:blink 1s infinite}.typing i:nth-of-type(2){animation-delay:.15s}.typing i:nth-of-type(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:.25;transform:translateY(-3px)}}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.chat-toggle{margin:8px 0 0;box-shadow:0 8px 24px #0008}
 .toasts{position:fixed;left:16px;bottom:80px;z-index:8;max-width:calc(100vw - 32px)}
 .toast{background:#e7f1e5;color:#142319;border-left:6px solid #3d8b57;border-radius:8px;padding:10px 14px;display:flex;gap:12px;align-items:center;max-width:420px}
 .toast.error{background:#fdece8;border-color:#b3402c}.toast button{background:none;border:0;margin:0;padding:0 4px;font-size:20px}

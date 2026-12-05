@@ -40,7 +40,8 @@ export default function App() {
 
   useEffect(() => {
     const { data: sub } = db.auth.onAuthStateChange((event, session) => {
-      setUser(session?.user ?? null);
+      // Anonymous guest sessions are only for the assistant, never shown as accounts.
+      setUser(session?.user && !session.user.is_anonymous ? session.user : null);
       if (event === 'PASSWORD_RECOVERY') setRecovery(true);
     });
     const failure = params.get('error_description');
