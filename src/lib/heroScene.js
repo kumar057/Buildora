@@ -65,6 +65,33 @@ export function createHero(host) {
   for (const x of [-2.6, -1.8, -1]) add(new IcosahedronGeometry(0.3, 0), m.leaf, x, 0.2, 2.5);
   for (const x of [-4, 3.2]) add(new ConeGeometry(0.35, 1.2, 8), m.leaf, x, 0.55, x < 0 ? 0.2 : -3);
 
+  const exterior = [...house.children];
+  const rooms = {};
+  function room(name, furnish) {
+    const group = new Group(); house.add(group); group.visible = false; rooms[name] = group;
+    function b(x,y,z,w,h,d,mat){const mesh = new Mesh(new BoxGeometry(w,h,d),mat);mesh.position.set(x,y,z);group.add(mesh);}
+    b(0,-.1,0,6,.2,5,m.wood);b(0,1.5,-2.45,6,3,.15,m.wall);b(-2.95,1.5,0,.15,3,5,m.wall);
+    b(.9,1.8,-2.34,2.2,1.5,.08,m.glass);b(.9,1.8,-2.27,.07,1.5,.05,m.gold);
+    furnish(b);
+  }
+  room('Bedroom',b=>{
+    b(-.8,.35,-.7,2.3,.5,3,m.wood);b(-.8,.7,-.7,2.2,.25,2.9,m.wall);b(-.8,1,-2,2.4,1.5,.18,m.dark);
+    for(const x of [-1.35,-.25])b(x,.9,-1.65,.85,.2,.55,m.wall);
+    b(-.8,.86,.1,2.2,.12,1.5,m.gold);b(-2.35,.4,-1.6,.65,.8,.65,m.wood);b(1.9,1,-1.65,1.2,2,1,m.dark);
+  });
+  room('Kitchen',b=>{
+    b(0,.5,-1.9,5.5,1,.85,m.dark);b(0,1.04,-1.9,5.5,.12,.95,m.wall);
+    b(-2.3,1.9,-1.95,1.1,.85,.65,m.wood);b(-.6,2.1,-2,2,.8,.6,m.wood);
+    b(0,.5,.5,2.8,1,1.1,m.wood);b(0,1.05,.5,3,.15,1.3,m.wall);
+    b(1.5,1.08,-1.9,.9,.04,.65,m.glass);b(-1.3,1.12,-1.9,.9,.06,.6,m.dark);
+    for(const x of [-.8,.8]){b(x,.35,1.7,.12,.7,.12,m.gold);b(x,.75,1.7,.65,.12,.65,m.dark);}
+  });
+  room('Hall',b=>{
+    b(-.7,.3,-1.4,3.6,.6,1.1,m.wall);b(-.7,.85,-1.9,3.6,.7,.3,m.wall);
+    for(const x of [-2.4,1])b(x,.7,-1.4,.3,.65,1.1,m.wall);
+    b(0,.35,.3,1.7,.14,1,m.gold);b(0,.15,.3,.12,.3,.12,m.wood);
+    b(-2.5,.02,.2,.7,.04,3,m.gold);b(2.1,.35,-1.9,1.1,.7,.6,m.wood);b(2.1,1.1,-2.2,1.1,.8,.08,m.dark);
+  });
   const render = () => renderer.render(scene, camera);
   let paused = true;
   let visible = true;
@@ -106,6 +133,7 @@ export function createHero(host) {
   resize();
 
   return {
+    setView(name) { exterior.forEach(o => { o.visible = name === 'Exterior'; }); Object.entries(rooms).forEach(([key, group]) => { group.visible = key === name; }); house.rotation.y = -0.15; render(); },
     setPaused(value) { paused = value; update(); },
     dispose() {
       renderer.setAnimationLoop(null);
