@@ -1,0 +1,25 @@
+name: Production smoke test
+on:
+  push:
+    branches: [buildora-v2]
+    paths: ['e2e-prod/**', 'docs/release.md', '.github/workflows/production-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test -c playwright.prod.config.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-screenshots
+          path: screenshots
+          if-no-files-found: ignore
