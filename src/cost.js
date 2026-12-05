@@ -1,0 +1,1 @@
+export function estimate(area,rate){if(!Number.isFinite(area)||!Number.isFinite(rate)||area<=0||rate<=0)throw new Error('Enter positive numbers');return area*rate;}
